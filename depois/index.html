@@ -1,2 +1,786 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Demonstração de evolução visual do laboratório Soluções Digitais PRJ-057."><title>Soluções Digitais | Redesign pendente</title><link rel="stylesheet" href="../assets/comparativo.css"></head><body><main><header><span class="eyebrow">PRJ-057 / DEPOIS</span><h1>Redesign em validação.</h1><p>Esta página é um espaço reservado para a nova versão do mesmo laboratório. Ainda não representa um redesign entregue ou homologado.</p></header><a class="button" href="../antes/index.html">Visualizar versão original</a><p><a class="back" href="../index.html">Voltar ao comparativo</a></p><footer>Soluções Digitais · PRJ-057 · Demonstração tecnológica, sem contratação ou coleta de dados.</footer></main></body></html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c0e12">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Soluções Digitais | Protótipo local</title>
+<style>
+/* ============ Fundamentos ============ */
+:root{
+  --ink:#0c0e12; --ink-2:#151922; --ink-line:#2a303c;
+  --paper:#ece9e1; --paper-line:#c9c4b5;
+  --bone:#f2efe7; --mute-d:#a9afbb; --mute-l:#4c5058;
+  --signal:#ff5a1f; --signal-ink:#9c3208; --amber:#ffd27a;
+  --f-display:"Bahnschrift","DIN Alternate","Roboto Condensed","Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+  --f-serif:"Sitka Display","Sitka Text","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --f-mono:"Cascadia Mono",ui-monospace,"SF Mono",Consolas,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --pad:clamp(20px,5vw,72px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:92px}
+body{margin:0;background:var(--ink);color:var(--bone);font:16px/1.6 var(--f-body);overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
+a,button,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,select{font:inherit}
+.wrap{width:100%;max-width:1480px;margin-inline:auto;padding-inline:var(--pad)}
+.kicker{font:500 .74rem/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.light :focus-visible{outline-color:#1f36c9}
+.console :focus-visible,.stage-card :focus-visible{outline-color:var(--signal)}
+main:focus,section:focus{outline:none}
+.skip{position:fixed;left:12px;top:0;z-index:60;transform:translateY(-200%);padding:12px 18px;border-radius:0 0 12px 12px;background:var(--bone);color:var(--ink);font-weight:700}
+.skip:focus{transform:none}
+
+/* ============ Navegação ============ */
+.bar{position:absolute;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad)}
+.bar strong{display:flex;align-items:center;gap:12px;min-height:44px;font:700 .95rem/1 var(--f-display);letter-spacing:.16em}
+.mark{width:22px;height:22px;flex:none}
+.mark rect{fill:var(--bone)} .mark rect:nth-child(4){fill:var(--signal)}
+.tabs{position:fixed;z-index:41;left:12px;right:12px;bottom:12px;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);display:grid;grid-template-columns:repeat(3,1fr);padding:5px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(18,21,28,.9)}
+.tabs a,.tabs-on span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;font-size:.92rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.tabs a{color:var(--bone);transition:background-color .16s ease,transform .16s var(--ease-out)}
+.tabs-on{position:absolute;inset:0;display:grid;grid-template-columns:inherit;padding:inherit;border-radius:inherit;background:var(--signal);color:var(--ink);pointer-events:none;opacity:0;clip-path:inset(5px 66% 5px 5px round 999px);transition:clip-path .25s var(--ease-in-out),opacity .2s ease}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .tabs{background:rgba(18,21,28,.86);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+}
+
+/* ============ Hero ============ */
+.hero{position:relative;min-height:100vh;min-height:100svh;background:var(--ink)}
+.hero-stage{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;background:var(--ink)}
+#field{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:none}
+.js #field{display:block}
+.hero-stage::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.ready .hero-stage::after{opacity:1;background:radial-gradient(55% 55% at 80% 38%,rgba(72,90,196,.24),transparent 70%),radial-gradient(40% 36% at 92% 88%,rgba(255,90,31,.14),transparent 70%)}
+.js.nofield .rail{display:none}
+.hero-body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding-top:150px;padding-bottom:92px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute-d)}
+.meta span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:10px;vertical-align:1px;background:var(--signal)}
+h1{font-family:var(--f-display);font-weight:600;font-stretch:80%;font-size:clamp(2.6rem,1rem + 6.4vw,6.6rem);line-height:.98;letter-spacing:-.018em;max-width:12.5em}
+.line{display:block;overflow:hidden;padding-block:.14em .12em;margin-block:-.14em -.12em}
+.line>span{display:block}
+h1 em{font-family:var(--f-serif);font-style:italic;font-weight:400;font-stretch:normal;letter-spacing:-.025em;color:var(--signal)}
+.lead{max-width:30em;color:#c9ced8;font-size:clamp(1.05rem,.9rem + .55vw,1.4rem);line-height:1.5}
+.w{background:linear-gradient(var(--signal),var(--signal)) left bottom/0 2px no-repeat;transition:color .2s ease,background-size .25s var(--ease-out)}
+.w.on{color:var(--bone);background-size:100% 2px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:0 24px;border-radius:999px;border:1px solid transparent;font-weight:700;text-decoration:none;transition:background-color .16s ease,border-color .16s ease,transform .16s var(--ease-out)}
+.cta::after{content:"↓";font-family:var(--f-mono);transition:transform .2s var(--ease-out)}
+.cta-primary{background:var(--signal);color:var(--ink)}
+.cta-ghost{border-color:rgba(255,255,255,.28);color:var(--bone);background:rgba(12,14,18,.5)}
+.notice{display:flex;gap:14px;align-items:flex-start;max-width:46em;padding:12px 16px;border-left:3px solid var(--amber);background:rgba(255,210,122,.1);color:var(--amber);font-size:.86rem;font-weight:600}
+.rail{display:none;gap:8px;max-width:640px}
+.js .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.rail button{display:flex;flex-direction:column;gap:8px;min-height:48px;padding:0 0 4px;border:0;background:none;color:var(--mute-d);text-align:left;cursor:pointer;transition:color .2s ease,transform .16s var(--ease-out)}
+.rail button i{display:block;width:100%;height:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.rail button i::after{content:"";display:block;height:100%;background:var(--signal);transform:scaleX(var(--fill,0));transform-origin:left}
+.rail button span{font:600 clamp(.68rem,.5rem + .5vw,.78rem)/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase}
+.rail button[aria-pressed="true"]{color:var(--bone)}
+.story .hero{height:175vh;height:175svh}
+.story .hero-stage{position:sticky;top:0;height:100vh;height:100svh}
+
+/* ============ Seções ============ */
+.sec{position:relative;z-index:2;padding-block:clamp(48px,5.5vw,76px);scroll-margin-top:0;border-radius:28px 28px 0 0;margin-top:-28px}
+.sec,footer{content-visibility:auto}
+.rendered .sec,.rendered footer{content-visibility:visible}
+#servicos{contain-intrinsic-size:auto 1640px}
+#portfolio{contain-intrinsic-size:auto 1330px}
+#simulador{contain-intrinsic-size:auto 900px}
+footer{contain-intrinsic-size:auto 250px}
+@media (min-width:640px){#servicos{contain-intrinsic-size:auto 900px}#portfolio{contain-intrinsic-size:auto 780px}}
+@media (min-width:960px){#servicos{contain-intrinsic-size:auto 1300px}#simulador{contain-intrinsic-size:auto 620px}}
+@media (min-width:1200px){#servicos{contain-intrinsic-size:auto 870px}#portfolio{contain-intrinsic-size:auto 840px}}
+.light{background:var(--paper);color:var(--ink)}
+.dark{background:var(--ink-2);color:var(--bone)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 40px;margin-bottom:clamp(20px,2.6vw,32px)}
+h2{font-family:var(--f-display);font-weight:600;font-stretch:78%;font-size:clamp(2.3rem,1.2rem + 4.2vw,4.8rem);line-height:.98;letter-spacing:-.015em}
+.tally{display:flex;align-items:baseline;gap:14px}
+.tally b{font:italic 400 clamp(2.4rem,3.6vw,3.6rem)/.8 var(--f-serif)}
+.light .tally{color:var(--mute-l)} .light .tally b{color:var(--signal-ink)}
+.dark .tally{color:var(--mute-d)} .dark .tally b{color:var(--signal)}
+
+/* ---- Áreas: índice + palco ---- */
+.atlas{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
+.grid{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);column-gap:12px;border-bottom:1px solid var(--paper-line)}
+.hl{position:absolute;z-index:-1;left:0;top:0;width:0;height:0;border-radius:16px;background:var(--bone);box-shadow:0 18px 40px -26px rgba(12,14,18,.45);transition:transform .26s var(--ease-in-out),opacity .2s ease;opacity:0}
+.hl.ready{opacity:1}
+.category{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-areas:"code glyph" "name glyph" "desc glyph" "go go";align-content:start;column-gap:12px;padding:12px 12px 14px;border-top:1px solid var(--paper-line)}
+.category small{grid-area:code;font:600 .72rem/1.4 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute-l)}
+.category h3{grid-area:name;margin-block:2px;font:600 clamp(1.35rem,1.1rem + .6vw,1.7rem)/1.1 var(--f-display);font-stretch:82%;letter-spacing:-.005em}
+.category p{grid-area:desc;color:var(--mute-l);font-size:.93rem;line-height:1.45}
+.category>.g{grid-area:glyph;align-self:center;width:44px;height:44px}
+.g path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 0}
+.g path.a{stroke:var(--signal)}
+.light .category>.g path.a{stroke:var(--signal-ink)}
+.pick{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;font-stretch:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+.pick::after{content:"";position:absolute;inset:0;border-radius:16px}
+.pick:focus-visible{outline:none}
+.pick:focus-visible::after{outline:3px solid #1f36c9;outline-offset:-3px}
+.category.is-active small{color:var(--signal-ink)}
+.go{position:relative;z-index:1;grid-area:go;justify-self:start;display:inline-flex;align-items:center;gap:12px;min-height:46px;margin-top:8px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--bone);font-weight:700;cursor:pointer;transition:background-color .16s ease,transform .16s var(--ease-out)}
+.go::after{content:"→";font-family:var(--f-mono)}
+.stage-card{display:none}
+
+/* ---- Portfólio: mosaico editorial ---- */
+.mosaic{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.mosaic li{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;min-height:58px;padding:10px 14px;border:1px solid var(--ink-line);border-radius:14px;background:var(--ink);
+  font:600 clamp(1.3rem,1.1rem + .6vw,1.75rem)/1.08 var(--f-display);font-stretch:82%;transition:border-color .2s ease}
+.mosaic li small{order:2;display:inline-flex;align-items:center;padding:4px 10px;border:1px solid rgba(255,210,122,.34);border-radius:999px;color:var(--amber);font:600 .68rem/1.4 var(--f-mono);font-stretch:normal;letter-spacing:.06em;text-transform:uppercase}
+.glow{position:absolute;z-index:-1;left:-190px;top:-190px;width:380px;height:380px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.26),transparent);opacity:0;pointer-events:none;transition:opacity .2s ease}
+
+/* ---- Simulação ---- */
+.console{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;border-radius:26px;background:var(--ink);color:var(--bone);box-shadow:0 50px 90px -50px rgba(12,14,18,.75)}
+.sim-intro{display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.sim-intro p{max-width:30em;color:var(--mute-l);font-size:1.1rem}
+.sim-body{padding:clamp(18px,3vw,36px)}
+label{display:block;margin-bottom:10px;color:var(--mute-d);font:600 .74rem/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+.controls{display:flex;flex-wrap:wrap;gap:12px}
+select{flex:1 1 220px;min-width:0;min-height:56px;padding:0 16px;border:1px solid #5b6475;border-radius:14px;background:var(--ink-2);color:var(--bone);cursor:pointer;transition:border-color .16s ease}
+#simulate{flex:1 0 auto;min-height:56px;padding:0 28px;border:0;border-radius:14px;background:var(--signal);color:var(--ink);font-weight:800;cursor:pointer;transition:background-color .16s ease,transform .16s var(--ease-out)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 0;padding:0}
+.steps i{display:flex;flex-direction:column;gap:8px;color:#8b93a3;font:600 .72rem/1 var(--f-mono);font-style:normal}
+.steps i::before{content:"";height:3px;border-radius:3px;background:linear-gradient(var(--signal),var(--signal)) left/0 100% no-repeat,var(--ink-line);transition:background-size .32s var(--ease-out) var(--d,0ms)}
+.done .steps i{color:var(--bone)}
+.done .steps i::before{background-size:100% 100%,auto}
+.instant .steps i::before{transition:none}
+#result{margin:0;white-space:pre-wrap}
+#result:not(:empty){margin-top:20px;padding:20px;border:1px solid var(--ink-line);border-radius:14px;background:#10131a;font:400 .93rem/1.9 var(--f-mono)}
+.invalid #result:not(:empty){border-color:rgba(255,210,122,.5);color:var(--amber)}
+.channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px;padding-top:20px;border-top:1px solid var(--ink-line)}
+.channels button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 6px;border:1px dashed #4a5262;border-radius:12px;background:transparent;color:#9aa2b1;font-size:.88rem;cursor:not-allowed}
+.channels button::before{content:"";flex:none;width:9px;height:8px;margin-top:3px;border-radius:1px;background:currentColor;box-shadow:0 -5px 0 -2px var(--ink),0 -5px 0 -1px currentColor}
+
+/* ============ Rodapé ============ */
+footer{position:relative;z-index:2;overflow:hidden;padding-block:32px 96px;background:var(--ink);color:#c9ced8}
+.wordmark{display:block;margin-bottom:16px;color:#252b37;font:700 clamp(2rem,6vw,5.5rem)/.95 var(--f-display);font-stretch:76%;text-transform:uppercase}
+footer p{font-size:.9rem}
+footer .rc{margin-top:8px;color:var(--mute-d);font:.74rem/1.5 var(--f-mono)}
+
+/* ============ Composições por largura ============ */
+@media (min-width:520px){.channels{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:519.98px){.actions .cta{flex:1 1 100%}}
+@media (max-width:759.98px){.meta{display:none}.hero-body{padding-top:84px}}
+@media (max-width:759.98px) and (max-height:700px){
+  .hero-body{justify-content:flex-start}
+  .notice{order:-1}
+}
+@media (max-width:759.98px) and (max-height:780px){
+  .hero-body{gap:12px;padding-top:76px}
+  .notice{font-size:.78rem;padding-block:8px}
+  h1{font-size:clamp(2.1rem,.9rem + 6vw,2.8rem)}
+  .lead{font-size:1rem}
+  .actions{gap:8px}
+  .cta{min-height:46px}
+}
+@media (min-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mosaic li{flex-direction:column;align-items:flex-start;gap:14px;min-height:112px;padding:16px}
+}
+@media (min-width:760px){
+  html{scroll-padding:88px 0 0}
+  .sec{scroll-margin-top:-88px}
+  .bar{position:fixed;transition:background-color .2s ease,border-color .2s ease;border-bottom:1px solid transparent}
+  .bar.scrolled{background:var(--ink);border-bottom-color:rgba(255,255,255,.08)}
+  .tabs{position:relative;left:auto;right:auto;bottom:auto;box-shadow:none;grid-template-columns:repeat(3,112px);background:rgba(18,21,28,.88);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hero-body{padding-bottom:44px}
+  footer{padding-bottom:36px}
+  .sec{border-radius:40px 40px 0 0;margin-top:-40px}
+}
+@media (min-width:960px){
+  .atlas{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .js .stage-card{position:sticky;top:96px;display:flex;flex-direction:column;justify-content:space-between;gap:16px;height:min(480px,calc(100vh - 128px));min-height:360px;padding:28px;overflow:hidden;border-radius:22px;color:var(--bone);
+    background:radial-gradient(75% 55% at 70% 26%,rgba(72,90,196,.34),transparent 70%),var(--ink)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .js .category>.g{display:none}
+  .js .category{grid-template-columns:minmax(0,1fr);grid-template-areas:"code" "name" "desc" "go";padding:14px 18px 16px}
+  .stage-body{flex:1;min-height:0;display:flex;flex-direction:column}
+  .stage-art{flex:1;min-height:0;display:grid;place-items:center}
+  .stage-art .g{width:min(100%,220px);height:100%;max-height:220px}
+  .stage-art .g path{stroke-width:1.15}
+  .stage-code{color:var(--signal);font:600 .74rem/1.4 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+  .stage-name{margin-block:10px 6px;font:600 clamp(1.8rem,2.4vw,2.6rem)/1 var(--f-display);font-stretch:80%}
+  .stage-desc{color:var(--mute-d);font-size:1.05rem}
+  .stage-card .go{align-self:flex-start;margin:0;background:var(--signal);color:var(--ink)}
+  .console{grid-template-columns:minmax(0,1fr)}
+  .sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(40px,5vw,80px);align-items:start}
+  .sim-intro{position:sticky;top:120px;margin:0}
+}
+@media (min-width:960px) and (max-width:1199.98px){.channels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1200px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){
+  .mosaic{grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+  .mosaic li{grid-column:span 3;min-height:116px}
+  .mosaic li:nth-child(1),.mosaic li:nth-child(6),.mosaic li:nth-child(11){grid-column:span 6}
+  .mosaic li:nth-child(7),.mosaic li:nth-child(8),.mosaic li:nth-child(9){grid-column:span 4}
+  .mosaic li:nth-child(13){grid-column:span 5} .mosaic li:nth-child(14){grid-column:span 4}
+  .mosaic li:nth-child(1),.mosaic li:nth-child(6),.mosaic li:nth-child(11){font-size:clamp(2rem,2.8vw,3rem)}
+}
+@media (min-width:760px) and (max-height:900px){
+  h1{font-size:clamp(2.6rem,min(1rem + 6.4vw,10.5vh),6.2rem)}
+  .hero-body{gap:16px;padding-top:100px;padding-bottom:56px}
+}
+
+/* ============ Interação ============ */
+@media (hover:hover) and (pointer:fine){
+  .tabs a:hover{background:rgba(255,255,255,.1)}
+  .cta-primary:hover{background:#ff7442}
+  .cta-ghost:hover{border-color:rgba(255,255,255,.65)}
+  .cta:hover::after{transform:translateY(3px)}
+  .rail button:hover{color:var(--bone)}
+  .go:hover{background:#252b37}
+  .stage-card .go:hover,#simulate:hover{background:#ff7442}
+  select:hover{border-color:var(--signal)}
+  .mosaic li:hover{border-color:#596277}
+  .mosaic li:hover .glow{opacity:1}
+}
+.tabs a:active,.cta:active,.go:active,#simulate:active,.rail button:active{transform:scale(.97)}
+
+/* ============ Movimento ============ */
+@media (prefers-reduced-motion:no-preference){
+  /* Entrada do hero: líder desloca mais, apoio menos, decoração só esmaece; atrasos decrescentes. */
+  h1 .line>span{animation:rise .6s var(--ease-out) var(--d,0ms) backwards}
+  [data-enter]{animation:enter .55s var(--ease-out) var(--d,0ms) backwards}
+  [data-fade]{animation:fade .6s ease var(--d,0ms) backwards}
+  .pre .line>span{transform:translateY(125%)}
+  .pre.in .line>span{transform:none;transition:transform .6s var(--ease-out)}
+  .pre-grid>li{opacity:0;translate:0 18px}
+  .pre-grid.in>li{opacity:1;translate:0 0;transition:opacity .5s var(--ease-out) var(--d,0ms),translate .5s var(--ease-out) var(--d,0ms),border-color .2s ease}
+}
+@keyframes rise{from{transform:translateY(125%)}}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  h1 .line>span,[data-enter],[data-fade]{animation:fade .2s ease backwards}
+  .tabs-on{transition:opacity .2s ease}
+  .hl{transition:opacity .2s ease}
+  .tabs a,.cta,.go,#simulate,.rail button{transition-property:background-color,border-color,color}
+  .cta::after,.w,.steps i::before{transition:none}
+  .tabs a:active,.cta:active,.go:active,#simulate:active,.rail button:active,.cta:hover::after{transform:none}
+}
+@media (prefers-reduced-transparency:reduce){
+  .tabs,.bar.scrolled{background:#12151c;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (forced-colors:active){
+  h1 em,.wordmark{color:CanvasText}
+  .tabs-on,#field{display:none}
+  .category.is-active{outline:2px solid Highlight;outline-offset:-2px}
+}
+@media print{
+  .sec,footer{content-visibility:visible!important}
+  html,body,.hero,.hero-stage,.sec,.dark,.light,.console,footer,.mosaic li{background:#fff!important;color:#000!important;box-shadow:none!important}
+  .hero,.hero-stage{height:auto!important;min-height:0!important;position:static!important}
+  .hero-body{padding-top:16px}
+  #field,.hero-stage::after,.rail,.stage-card,.skip,.tabs,.glow,.wordmark{display:none!important}
+  .bar{position:static!important}
+  h1 em,.lead,.notice,.meta,.category p,footer .rc,#result,.mosaic li small{color:#000!important}
+  .pre .line>span,.line>span,[data-enter],[data-fade]{transform:none!important;animation:none!important}
+  .pre-grid>li{opacity:1!important;translate:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header>
+  <nav class="bar" aria-label="Navegação">
+    <strong><svg class="mark" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect width="9" height="9" rx="2"/><rect x="13" width="9" height="9" rx="4.5"/><rect y="13" width="9" height="9" rx="4.5"/><rect x="13" y="13" width="9" height="9" rx="2"/></svg>SOLUÇÕES DIGITAIS</strong>
+    <div class="tabs"><a href="#servicos">Soluções</a><a href="#portfolio">Portfólio</a><a href="#simulador">Simulação</a><div class="tabs-on" aria-hidden="true"><span>Soluções</span><span>Portfólio</span><span>Simulação</span></div></div>
+  </nav>
+</header>
+<main id="conteudo" tabindex="-1">
+<section class="hero" aria-labelledby="titulo">
+  <div class="hero-stage">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hero-body wrap">
+      <p class="meta kicker" data-fade style="--d:520ms"><span>12 áreas candidatas</span><span>15 produtos em validação</span></p>
+      <h1 id="titulo"><span class="line"><span style="--d:60ms">Tecnologia, dados e</span></span> <span class="line"><span style="--d:190ms"><em>inteligência artificial</em></span></span> <span class="line"><span style="--d:290ms">para transformar negócios.</span></span></h1>
+      <p class="lead" data-enter style="--d:380ms"><span class="w" data-f="0">Produtividade</span>, <span class="w" data-f="1">organização</span> e <span class="w" data-f="2">inteligência</span> empresarial.</p>
+      <div class="actions" data-enter style="--d:450ms"><a class="cta cta-primary" href="#servicos">Ver soluções</a><a class="cta cta-ghost" href="#simulador">Abrir simulação offline</a></div>
+      <p class="notice">PROTÓTIPO LOCAL — não publicado. Ofertas em validação. Nenhuma contratação disponível.</p>
+      <div class="rail" role="group" aria-label="Visualização: estágios do campo de dados" data-fade style="--d:640ms">
+        <button type="button" data-f="0" aria-pressed="true"><i></i><span>Produtividade</span></button>
+        <button type="button" data-f="1" aria-pressed="false"><i></i><span>Organização</span></button>
+        <button type="button" data-f="2" aria-pressed="false"><i></i><span>Inteligência</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec light" id="servicos" aria-labelledby="t-servicos">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="t-servicos" data-title><span class="line"><span>Áreas de atuação</span></span></h2>
+      <p class="tally kicker"><b>12</b> áreas candidatas</p>
+    </div>
+    <div class="atlas">
+      <aside class="stage-card" aria-label="Área selecionada">
+        <div class="stage-body" aria-hidden="true">
+          <div class="stage-art"></div>
+          <span class="stage-code"></span>
+          <strong class="stage-name"></strong>
+          <span class="stage-desc"></span>
+        </div>
+      </aside>
+      <div class="grid">
+        <article class="category" id="C01"><small>C01 · Candidato</small><h3>Web</h3><p>Sites, landing pages e catálogos</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M14 22H106V98H14ZM14 42H106M25 32h1M35 32h1"/><path class="a" pathLength="1" d="M30 58H68M30 72H90M30 85H56"/></svg></article>
+        <article class="category" id="C02"><small>C02 · Candidato</small><h3>Business Intelligence</h3><p>Dashboards e indicadores</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M16 22H104V98H16ZM16 42H104M60 42V98M26 32h1M36 32h1"/><path class="a" pathLength="1" d="M27 54H49V86H27ZM71 54H93V64H71ZM71 76H93V86H71Z"/></svg></article>
+        <article class="category" id="C03"><small>C03 · Candidato</small><h3>Inteligência Artificial</h3><p>Agentes inteligentes</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M32 33L49 49M88 33L71 49M32 87L49 71M88 87L71 71M34 28H86M34 92H86M18 28a8 8 0 1 0 16 0a8 8 0 1 0-16 0M86 28a8 8 0 1 0 16 0a8 8 0 1 0-16 0M18 92a8 8 0 1 0 16 0a8 8 0 1 0-16 0M86 92a8 8 0 1 0 16 0a8 8 0 1 0-16 0"/><path class="a" pathLength="1" d="M45 60a15 15 0 1 0 30 0a15 15 0 1 0-30 0M55 60h10M60 55v10"/></svg></article>
+        <article class="category" id="C04"><small>C04 · Candidato</small><h3>Engenharia de Dados</h3><p>Organização e integração de dados</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M28 28c0-16 64-16 64 0s-64 16-64 0V92c0 16 64 16 64 0V28"/><path class="a" pathLength="1" d="M28 50c0 16 64 16 64 0M28 71c0 16 64 16 64 0M8 60h20M92 60h20"/></svg></article>
+        <article class="category" id="C05"><small>C05 · Candidato</small><h3>Automação Empresarial</h3><p>APIs e processos</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M22 52C28 32 43 20 62 20c17 0 31 10 37 26M101 28v20H81M98 68c-6 20-21 32-40 32-17 0-31-10-37-26M19 92V72h20"/><path class="a" pathLength="1" d="M48 48h24v24H48ZM60 32v16M60 72v16"/></svg></article>
+        <article class="category" id="C06"><small>C06 · Candidato</small><h3>Aplicativos e Sistemas</h3><p>Aplicações web e PWA</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M64 82H12V22H92V40M12 38H92"/><path class="a" pathLength="1" d="M70 46H106V102H70ZM82 93h12M78 58h20M78 70h14"/></svg></article>
+        <article class="category" id="C07"><small>C07 · Candidato</small><h3>SaaS</h3><p>Plataformas recorrentes</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M36 76h52a19 19 0 0 0 2-38 27 27 0 0 0-52-5 22 22 0 0 0-2 43Z"/><path class="a" pathLength="1" d="M42 94h34M68 87l8 7-8 7M80 108H46M54 101l-8 7 8 7"/></svg></article>
+        <article class="category" id="C08"><small>C08 · Candidato</small><h3>Micro-SaaS</h3><p>Soluções especializadas</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M16 16h24v24H16ZM48 16h24v24H48ZM80 16h24v24H80ZM16 48h24v24H16ZM80 48h24v24H80ZM16 80h24v24H16ZM48 80h24v24H48ZM80 80h24v24H80Z"/><path class="a" pathLength="1" d="M48 48h24v24H48ZM54 60h12M60 54v12"/></svg></article>
+        <article class="category" id="C09"><small>C09 · Candidato</small><h3>Produtos Digitais</h3><p>Planilhas, modelos e materiais</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M28 12h44l22 22v74H28ZM72 12v22h22"/><path class="a" pathLength="1" d="M42 52h38v36H42ZM42 64h38M42 76h38M56 52v36"/></svg></article>
+        <article class="category" id="C10"><small>C10 · Candidato</small><h3>Inteligência Empresarial</h3><p>Diagnósticos e planejamento</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M18 60a42 42 0 1 0 84 0a42 42 0 1 0-84 0M38 60a22 22 0 1 0 44 0a22 22 0 1 0-44 0M60 6v24M60 90v24M6 60h24M90 60h24"/><path class="a" pathLength="1" d="M60 60L92 34M80 42a3 3 0 1 0 .1 0"/></svg></article>
+        <article class="category" id="C11"><small>C11 · Candidato</small><h3>Consultoria Tecnológica</h3><p>Dados, IA e produtividade</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M20 96C46 96 38 60 58 60M58 60C76 60 78 94 96 94M96 94a6 6 0 1 0 12 0a6 6 0 1 0-12 0M8 96a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/><path class="a" pathLength="1" d="M58 60C78 60 74 26 98 26M88 16l12 10-12 10M52 60a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/></svg></article>
+        <article class="category" id="C12"><small>C12 · Candidato</small><h3>Educação e Treinamento</h3><p>Capacitação digital</p><svg class="g" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><path pathLength="1" d="M12 102h24V80h24V58h24V36h24M12 102h96"/><path class="a" pathLength="1" d="M96 36V10h20l-7 8 7 8H96M24 62l24-22M38 39h11v11"/></svg></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark" id="portfolio" aria-labelledby="t-portfolio">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="t-portfolio" data-title><span class="line"><span>Portfólio em validação</span></span></h2>
+      <p class="tally kicker"><b>15</b> produtos em validação</p>
+    </div>
+    <ul class="mosaic" role="list">
+      <li>FINANCE 360 <small>· validação pendente</small></li>
+      <li>Smart Família 360 <small>· validação pendente</small></li>
+      <li>Agenda Eletrônica <small>· validação pendente</small></li>
+      <li>Imobiliária 360 <small>· validação pendente</small></li>
+      <li>Gestão 360 <small>· validação pendente</small></li>
+      <li>Motor BI 360 <small>· validação pendente</small></li>
+      <li>Business X-Ray 360 <small>· validação pendente</small></li>
+      <li>Agente Comercial Humanizado <small>· validação pendente</small></li>
+      <li>Dados AI 360 <small>· validação pendente</small></li>
+      <li>Finanças AI 360 <small>· validação pendente</small></li>
+      <li>Business AI 360 <small>· validação pendente</small></li>
+      <li>Professor 360 <small>· validação pendente</small></li>
+      <li>Memória Master 360 <small>· validação pendente</small></li>
+      <li>Planilha Inteligente <small>· validação pendente</small></li>
+      <li>API Hub Master <small>· validação pendente</small></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec light" id="simulador" aria-labelledby="t-simulador">
+  <div class="wrap sim">
+    <div class="sim-intro">
+      <h2 id="t-simulador" data-title><span class="line"><span>Simulação comercial offline</span></span></h2>
+      <p>Escolha uma categoria para gerar um roteiro interno de orçamento. Não informe dados pessoais.</p>
+    </div>
+    <div class="console">
+      <div class="sim-body">
+        <label for="service">Categoria</label>
+        <div class="controls"><select id="service"><option value="">Selecione</option><option value="C01">Web</option><option value="C02">Business Intelligence</option><option value="C03">Inteligência Artificial</option><option value="C04">Engenharia de Dados</option><option value="C05">Automação Empresarial</option><option value="C06">Aplicativos e Sistemas</option><option value="C07">SaaS</option><option value="C08">Micro-SaaS</option><option value="C09">Produtos Digitais</option><option value="C10">Inteligência Empresarial</option><option value="C11">Consultoria Tecnológica</option><option value="C12">Educação e Treinamento</option></select><button id="simulate" type="button">Simular interesse</button></div>
+        <div class="steps" aria-hidden="true"><i style="--d:0ms">01</i><i style="--d:80ms">02</i><i style="--d:150ms">03</i><i style="--d:210ms">04</i></div>
+        <p id="result" role="status" aria-live="polite"></p>
+        <div class="channels" role="group" aria-label="Canais desativados neste protótipo"><button disabled type="button">WhatsApp</button><button disabled type="button">E-mail</button><button disabled type="button">Agendamento</button><button disabled type="button">Pagamento</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span class="wordmark" aria-hidden="true">Soluções Digitais</span><p>PRJ-057 · RC0.3 candidata · Uso interno · Sem transmissão de dados</p><p class="rc">Design RC0.4-CLAUDE-DESIGN · candidata para auditoria · não homologada</p></div></footer>
+<script>function roteiro(id){const ids=["C01", "C02", "C03", "C04", "C05", "C06", "C07", "C08", "C09", "C10", "C11", "C12"];if(!ids.includes(id))return 'Selecione uma categoria válida.';return 'SIMULAÇÃO INTERNA — '+id+'\n1. Definir escopo e necessidade.\n2. Avaliar viabilidade, prazo e custo.\n3. Preparar proposta sem envio.\n4. Aguardar autorização. Nenhum contato realizado.';}document.getElementById('simulate').addEventListener('click',()=>{document.getElementById('result').textContent=roteiro(document.getElementById('service').value);});</script>
+<script>
+// Camada visual progressiva. Não altera regras de negócio: sem ela, todo o conteúdo continua visível e a simulação funciona.
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js'); // antes da primeira pintura, para não deslocar o layout
+  const init = () => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const motionMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const fineMQ = matchMedia('(hover: hover) and (pointer: fine)');
+  const wideMQ = matchMedia('(min-width: 960px)');
+  let reduced = motionMQ.matches;
+  const EASE_OUT = 'cubic-bezier(.23,1,.32,1)';
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  // Cliques de ponteiro têm detail > 0. Ações de teclado são imediatas, sem animação.
+  const animated = (e) => !!e && e.detail > 0 && !reduced;
+
+  /* ---------- Navegação ---------- */
+  const goTo = (target, smooth) => {
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({preventScroll: true});
+    target.scrollIntoView({behavior: smooth ? 'smooth' : 'instant', block: 'start'});
+  };
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    if (!animated(e) || e.ctrlKey || e.metaKey || e.shiftKey) return; // comportamento nativo
+    e.preventDefault();
+    history.pushState(null, '', a.hash);
+    goTo($(a.hash), true);
+  }));
+  const tabsOn = $('.tabs-on'), links = $$('.tabs a');
+  const sections = links.map((a) => $(a.hash));
+  let current = -2;
+  const paintTab = (i) => {
+    if (i < 0) { tabsOn.style.opacity = 0; return; }
+    const a = links[i], box = tabsOn.getBoundingClientRect(), r = a.getBoundingClientRect();
+    const left = r.left - box.left, right = box.right - r.right;
+    tabsOn.style.opacity = 1;
+    tabsOn.style.clipPath = `inset(${r.top - box.top}px ${right}px ${box.bottom - r.bottom}px ${left}px round 999px)`;
+    links.forEach((l, n) => n === i ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current'));
+  };
+
+  /* ---------- Campo de dados do hero ---------- */
+  const hero = $('.hero'), stage = $('.hero-stage'), canvas = $('#field');
+  const railButtons = $$('.rail button'), words = $$('.w');
+  const ctx = canvas.getContext('2d');
+  const small = matchMedia('(max-width: 759px)').matches;
+  const COLS = small ? 18 : 28, ROWS = small ? 16 : 20, N = COLS * ROWS, LANES = small ? 12 : 16;
+  let seed = 57;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const forms = [0, 1, 2, 3].map(() => new Float32Array(N * 3)); // ruído, fluxo, grade, rede
+  const delay = new Float32Array(N), tone = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const col = i % COLS, row = Math.floor(i / COLS);
+    forms[0].set([(rnd() - .5) * 4.4, (rnd() - .5) * 3.2, (rnd() - .5) * 2], i * 3);
+    const lane = i % LANES, t = Math.floor(i / LANES) / Math.ceil(N / LANES - 1);
+    forms[1].set([-1.55 + 3.1 * t, (lane / (LANES - 1) - .5) * 1.25 + .24 * Math.sin(t * 6.2 + lane * .3), .45 * Math.cos(t * 4.4 + lane * .42)], i * 3);
+    forms[2].set([(col / (COLS - 1) - .5) * 2.3, (row / (ROWS - 1) - .5) * 1.65, .13 * Math.sin(col * .32) * Math.cos(row * .38)], i * 3);
+    const y = -1 + 2 * (i + .5) / N, rad = Math.sqrt(1 - y * y), th = i * 2.39996;
+    const core = i % 9 === 0, scale = core ? .16 + rnd() * .28 : 1.02, turn = core ? rnd() * 6.2832 : th;
+    forms[3].set([Math.cos(turn) * rad * scale, y * scale, Math.sin(turn) * rad * scale], i * 3);
+    delay[i] = clamp((col / COLS) * .7 + rnd() * .3);
+    tone[i] = i % 13 === 0 ? 1 : (i % 5 === 0 ? 2 : 0);
+  }
+  const edges = [null, [], [], []];
+  for (let i = 0; i < N - LANES; i += 2) edges[1].push(i, i + LANES);
+  for (let i = 0; i < N; i++) {
+    if (i % COLS < COLS - 1 && Math.floor(i / COLS) % 3 === 0) edges[2].push(i, i + 1);
+    if (i + COLS < N && i % COLS % 4 === 0) edges[2].push(i, i + COLS);
+  }
+  // As ligações da rede só aparecem no terceiro estágio: calculadas depois da primeira pintura.
+  const buildNetwork = () => {
+    const net = forms[3];
+    const dist = (i, j) => (net[i*3]-net[j*3])**2 + (net[i*3+1]-net[j*3+1])**2 + (net[i*3+2]-net[j*3+2])**2;
+    for (let i = 0; i < N; i += 3) {
+      // três vizinhos mais próximos na casca (i % 9 === 0 pertence ao núcleo)
+      const near = [];
+      for (let j = 0; j < N; j++) {
+        if (i === j || (i % 9 === 0) !== (j % 9 === 0)) continue;
+        const d = dist(i, j);
+        if (near.length < 3 || d < near[2][0]) { near.push([d, j]); near.sort((a, b) => a[0] - b[0]); near.length = Math.min(near.length, 3); }
+      }
+      near.forEach(([, j]) => edges[3].push(i, j));
+    }
+    for (let i = 5; i < N; i += 23) { // feixes entre casca e núcleo
+      let best = 0, bd = 99;
+      for (let j = 0; j < N; j += 9) { const d = dist(i, j); if (d < bd) { bd = d; best = j; } }
+      edges[3].push(i, best);
+    }
+  };
+  const ROT = [[0, 0], [-.18, .1], [-.5, -.46], [.5, -.24]]; // [ry, rx] por formação
+  const screen = new Float32Array(N * 3);
+  const COLORS = ['242,239,231', '255,90,31', '142,160,255'];
+  const LEVELS = 6, head = new Int16Array(3 * LEVELS), next = new Int16Array(N);
+  const bar = $('.bar'), heroBody = $('.hero-body');
+  let W = 0, H = 0, cx = 0, cy = 0, unit = 1, band = null, fieldOn = true, blocks = [];
+  // Estado animado: molas criticamente amortecidas (sem rebote), interrompíveis a qualquer momento.
+  const spring = (value, response) => ({x: value, v: 0, to: value, w: 2 * Math.PI / response});
+  const step = (s, dt) => { for (let k = 0; k < 4; k++) { const h = dt / 4; s.v += (s.w * s.w * (s.to - s.x) - 2 * s.w * s.v) * h; s.x += s.v * h; } };
+  const settled = (s, eps) => Math.abs(s.to - s.x) < eps && Math.abs(s.v) < eps * 8;
+  const phase = spring(reduced ? 2 : 0, .6);
+  const px = spring(0, .45), py = spring(0, .45), force = spring(0, .35);
+  let intro = reduced ? 1 : 0, clock = 0, idle = 0, last = 0, raf = 0, heroVisible = true, frames = 0, odd = false;
+  const inOut = (t) => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+
+  function size() {
+    root.classList.remove('nofield');
+    const r = stage.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (W < 760 || H > W) {
+      // Telas estreitas ou em retrato: o campo vive entre a marca e o primeiro texto, nunca atrás deles.
+      const top = bar.offsetHeight + 4;
+      const first = Math.min(...[...heroBody.children].filter((n) => n.offsetHeight).map((n) => n.getBoundingClientRect().top - r.top));
+      const height = first - top - 12;
+      fieldOn = height >= 76; band = {top, height};
+      cx = W * .56; cy = top + height / 2; unit = Math.min(W * .34, height * .44);
+    } else { fieldOn = true; band = null; cx = W * .765; cy = H * .46; unit = Math.min(W * .2, H * .36); }
+    root.classList.toggle('nofield', !fieldOn);
+    if (!fieldOn) ctx.clearRect(0, 0, W, H);
+    // Retângulos ocupados por texto, medidos uma vez por redimensionamento.
+    blocks = band ? [] : $$('.meta span, h1 .line>span, .lead, .cta, .notice, .rail', heroBody).flatMap((node) => {
+      const range = document.createRange(); range.selectNodeContents(node);
+      const boxes = node.matches('.cta, .notice, .rail') ? [node.getBoundingClientRect()] : [...range.getClientRects()];
+      return boxes.filter((b) => b.width > 1).map((b) => [b.left - r.left, b.top - r.top, b.right - r.left, b.bottom - r.top]);
+    });
+  }
+  const shade = (x, y) => {
+    if (band) return y < band.top + 2 || y > band.top + band.height - 2 ? 0 : 1;
+    let m = 1;
+    for (let n = 0; n < blocks.length; n++) {
+      const b = blocks[n], gap = Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3]);
+      if (gap < 56) m = Math.min(m, clamp((gap - 8) / 48, .08, 1));
+    }
+    return m;
+  };
+  function draw() {
+    if (!fieldOn) return;
+    const p = phase.x, seg = p < 1 ? 0 : 1, f = clamp(p - seg);
+    const A = forms[seg + 1], B = forms[Math.min(seg + 2, 3)];
+    const drift = Math.sin(clock * .55) * .11;
+    const ry = ROT[seg + 1][0] + (ROT[Math.min(seg + 2, 3)][0] - ROT[seg + 1][0]) * inOut(f) + drift + px.x * .28 * (fineMQ.matches ? 1 : 0);
+    const rx = ROT[seg + 1][1] + (ROT[Math.min(seg + 2, 3)][1] - ROT[seg + 1][1]) * inOut(f) + py.x * .18 * (fineMQ.matches ? 1 : 0);
+    const cY = Math.cos(ry), sY = Math.sin(ry), cX = Math.cos(rx), sX = Math.sin(rx);
+    const mx = (px.x + .5) * W, my = (py.x + .5) * H;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) {
+      const k = i * 3, m = inOut(clamp(f * 1.45 - delay[i] * .45));
+      let x = A[k] + (B[k] - A[k]) * m, y = A[k+1] + (B[k+1] - A[k+1]) * m, z = A[k+2] + (B[k+2] - A[k+2]) * m;
+      if (intro < 1) {
+        const q = inOut(clamp(intro * 1.5 - delay[i] * .5)), n = forms[0];
+        x = n[k] + (x - n[k]) * q; y = n[k+1] + (y - n[k+1]) * q; z = n[k+2] + (z - n[k+2]) * q;
+      }
+      const x1 = x * cY + z * sY, z1 = z * cY - x * sY, y1 = y * cX - z1 * sX, z2 = z1 * cX + y * sX;
+      const k3 = 3.2 / (3.2 + z2);
+      let sx = cx + x1 * k3 * unit, sy = cy + y1 * k3 * unit;
+      if (force.x > .01) {
+        const dx = sx - mx, dy = sy - my, d = Math.hypot(dx, dy);
+        if (d < 130 && d > .1) { const push = (1 - d / 130) ** 2 * 46 * force.x; sx += dx / d * push; sy += dy / d * push; }
+      }
+      screen[k] = sx; screen[k+1] = sy; screen[k+2] = clamp(.62 - z2 * .45, .14, 1);
+    }
+    ctx.lineWidth = 1;
+    for (let e = 1; e <= 3; e++) {
+      const weight = clamp(1 - Math.abs(p - (e - 1)) * 1.5) * clamp(intro * 2 - 1);
+      if (weight <= .01) continue;
+      const paths = [new Path2D(), new Path2D(), new Path2D()], list = edges[e];
+      for (let n = 0; n < list.length; n += 2) {
+        const a = list[n] * 3, b = list[n+1] * 3;
+        if (band && !(shade(screen[a], screen[a+1]) && shade(screen[b], screen[b+1]))) continue;
+        const path = paths[Math.min(2, (shade((screen[a] + screen[b]) / 2, (screen[a+1] + screen[b+1]) / 2) * 3) | 0)];
+        path.moveTo(screen[a], screen[a+1]); path.lineTo(screen[b], screen[b+1]);
+      }
+      const base = (e === 3 ? .3 : .15) * weight;
+      paths.forEach((path, n) => { ctx.strokeStyle = `rgba(${e === 3 ? '142,160,255' : '242,239,231'},${base * [.2, .55, 1][n]})`; ctx.stroke(path); });
+    }
+    // Pontos agrupados por cor e opacidade: a opacidade muda no máximo 18 vezes por quadro.
+    head.fill(-1);
+    for (let i = 0; i < N; i++) {
+      const k = i * 3, a = screen[k+2] * shade(screen[k], screen[k+1]);
+      if (a < .12) continue;
+      const key = tone[i] * LEVELS + Math.min(LEVELS - 1, (a * LEVELS) | 0);
+      next[i] = head[key]; head[key] = i;
+    }
+    for (let key = 0; key < head.length; key++) {
+      if (head[key] < 0) continue;
+      const t = (key / LEVELS) | 0;
+      ctx.fillStyle = `rgb(${COLORS[t]})`; ctx.globalAlpha = (key % LEVELS + 1) / LEVELS;
+      for (let i = head[key]; i >= 0; i = next[i]) {
+        const k = i * 3, s = (t === 1 ? 3.6 : 2.2) * (.55 + screen[k+2] * .75);
+        ctx.fillRect(screen[k] - s / 2, screen[k+1] - s / 2, s, s);
+      }
+    }
+    frames++;
+  }
+  let shown = -1; const fills = [-1, -1, -1];
+  function syncRail() {
+    const active = Math.round(phase.to);
+    if (active !== shown) {
+      shown = active;
+      railButtons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === active)));
+      words.forEach((w, i) => w.classList.toggle('on', i === active));
+    }
+    railButtons.forEach((b, i) => { const v = Math.round(clamp(phase.x - i + 1) * 50) / 50; if (v !== fills[i]) { fills[i] = v; b.style.setProperty('--fill', v); } });
+  }
+  function tick(now) {
+    raf = 0;
+    const dt = Math.min((now - (last || now)) / 1000, 1 / 30); last = now;
+    [phase, px, py, force].forEach((s) => step(s, dt));
+    if (intro < 1) intro = Math.min(1, intro + dt / 1.5);
+    idle += dt;
+    // A deriva ambiente desacelera e para após ~4,5 s sem interação (sem movimento contínuo permanente).
+    const alive = clamp((4.5 - idle) / 1.5);
+    clock += dt * alive;
+    const still = intro === 1 && settled(phase, .001) && settled(px, .001) && settled(py, .001) && settled(force, .005);
+    // Só com a deriva ambiente, metade dos quadros basta.
+    if (!still || (odd = !odd)) draw();
+    syncRail();
+    const resting = still && alive === 0;
+    if (!resting && heroVisible && fieldOn && !document.hidden) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  function wake(keepIdle) {
+    if (!keepIdle) idle = 0;
+    if (reduced) { cancelAnimationFrame(raf); raf = 0; last = 0; [phase, px, py, force].forEach((s) => { s.x = s.to; s.v = 0; }); force.x = force.to = 0; px.x = px.to = py.x = py.to = 0; intro = 1; draw(); syncRail(); return; }
+    if (!fieldOn) { phase.x = phase.to; syncRail(); return; }
+    if (!raf && heroVisible && !document.hidden) raf = requestAnimationFrame(tick);
+  }
+  // Sem hero fixado (telas baixas), os três estágios passam uma única vez, em menos de 5 s.
+  let autoTimers = [];
+  const stopAuto = () => autoTimers.forEach(clearTimeout);
+  const autoStory = () => {
+    if (reduced || !fieldOn || root.classList.contains('story') || scrollY > 40) return;
+    autoTimers = [[1700, 1], [3000, 2]].map(([wait, p]) => setTimeout(() => { if (!root.classList.contains('story') && !reduced) { phase.to = p; wake(true); } }, wait));
+  };
+  const storyP = (q) => q < .1 ? 0 : q < .46 ? (q - .1) / .36 : q < .56 ? 1 : q < .9 ? 1 + (q - .56) / .34 : 2;
+  const STOPS = [0, .51, .95];
+  function heroProgress() {
+    const r = hero.getBoundingClientRect();
+    return storyP(clamp(-r.top / Math.max(1, r.height - innerHeight)));
+  }
+  function fitStory() {
+    root.classList.remove('story');
+    const body = $('.hero-body');
+    // A narrativa fixada só é ligada quando todo o conteúdo do hero cabe na tela.
+    if (!reduced && fieldOn && body.offsetHeight <= innerHeight + 1 && innerHeight >= 560) root.classList.add('story');
+  }
+  railButtons.forEach((b, i) => b.addEventListener('click', (e) => {
+    if (root.classList.contains('story')) {
+      const r = hero.getBoundingClientRect();
+      scrollTo({top: scrollY + r.top + (r.height - innerHeight) * STOPS[i], behavior: animated(e) ? 'smooth' : 'instant'});
+      if (!animated(e)) { phase.x = phase.to = i; phase.v = 0; }
+    } else {
+      stopAuto(); phase.to = i;
+      if (!animated(e)) { phase.x = i; phase.v = 0; }
+    }
+    wake();
+  }));
+  stage.addEventListener('pointermove', (e) => {
+    if (reduced || e.pointerType === 'touch') return;
+    const r = stage.getBoundingClientRect();
+    px.to = (e.clientX - r.left) / r.width - .5; py.to = (e.clientY - r.top) / r.height - .5; force.to = 1;
+    wake();
+  });
+  stage.addEventListener('pointerleave', () => { px.to = py.to = 0; force.to = 0; wake(); });
+  new IntersectionObserver(([en]) => { heroVisible = en.isIntersecting; if (heroVisible) wake(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+
+  /* ---------- Áreas: índice interativo e palco ---------- */
+  const grid = $('.grid'), card = $('.stage-card'), art = $('.stage-art'), body = $('.stage-body');
+  const rows = $$('article.category');
+  const hl = document.createElement('div'); hl.className = 'hl'; hl.setAttribute('aria-hidden', 'true'); grid.prepend(hl);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = 'Simular esta área';
+  let active = null;
+  rows.forEach((row) => {
+    const h = $('h3', row), b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick'; b.setAttribute('aria-pressed', 'false'); b.textContent = h.textContent;
+    h.textContent = ''; h.append(b);
+  });
+  let keyboard = false; // no teclado, o botão segue a linha para ficar na sequência de Tab
+  const placeGo = () => {
+    if (!active) return;
+    const host = wideMQ.matches && !keyboard ? card : active;
+    if (go.parentElement !== host) host.append(go); // reanexar o mesmo nó removeria o foco
+  };
+  const placeHl = () => { if (!active) return; hl.style.width = active.offsetWidth + 'px'; hl.style.height = active.offsetHeight + 'px'; hl.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`; };
+  function select(row, animate) {
+    if (row === active) return;
+    if (active) { active.classList.remove('is-active'); $('.pick', active).setAttribute('aria-pressed', 'false'); }
+    active = row; row.classList.add('is-active'); $('.pick', row).setAttribute('aria-pressed', 'true');
+    const name = $('h3', row).textContent;
+    art.replaceChildren($(':scope > .g', row).cloneNode(true));
+    $('.stage-code', card).textContent = $('small', row).textContent;
+    $('.stage-name', card).textContent = name;
+    $('.stage-desc', card).textContent = $('p', row).textContent;
+    go.setAttribute('aria-label', 'Simular esta área: ' + name);
+    placeGo(); placeHl(); hl.classList.add('ready');
+    if (!animate || reduced || !body.animate || !wideMQ.matches) return;
+    body.getAnimations().forEach((a) => a.cancel());
+    // Desfoque curto funde o estado anterior e o novo; o traço desenha o símbolo para explicar a área.
+    body.animate([{opacity: .2, filter: 'blur(5px)', transform: 'scale(.97)'}, {opacity: 1, filter: 'blur(0)', transform: 'scale(1)'}], {duration: 260, easing: EASE_OUT});
+    $$('path', art).forEach((path, i) => path.animate([{strokeDasharray: '1 1', strokeDashoffset: 1}, {strokeDasharray: '1 1', strokeDashoffset: 0}], {duration: 520, delay: i * 90, easing: EASE_OUT, fill: 'backwards'}));
+  }
+  rows.forEach((row) => {
+    row.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !wideMQ.matches || (row === active && !keyboard)) return; keyboard = false; select(row, true); placeGo(); placeHl(); });
+    $('.pick', row).addEventListener('focus', (e) => { keyboard = e.target.matches(':focus-visible'); select(row, !keyboard); placeGo(); placeHl(); });
+    row.addEventListener('click', (e) => { if (e.target !== go) select(row, e.detail > 0); });
+  });
+  go.addEventListener('click', (e) => {
+    const field = $('#service');
+    field.value = active.id; // apenas pré-seleciona; a simulação continua dependendo do botão
+    const target = $('#simulador');
+    target.scrollIntoView({behavior: animated(e) ? 'smooth' : 'instant', block: 'start'});
+    field.focus({preventScroll: true});
+    if (animated(e)) field.animate([{boxShadow: '0 0 0 0 rgba(255,90,31,.9)'}, {boxShadow: '0 0 0 12px rgba(255,90,31,0)'}], {duration: 700, delay: 350, easing: EASE_OUT});
+  });
+  // A primeira seleção lê o layout: feita quando a seção se aproxima da tela.
+  new IntersectionObserver(([en], o) => { if (!en.isIntersecting) return; o.disconnect(); if (!active) select(rows[0], false); placeGo(); placeHl(); }, {rootMargin: '300px'}).observe($('#servicos'));
+  new ResizeObserver(() => placeHl()).observe(grid);
+
+  /* ---------- Portfólio ---------- */
+  const mosaic = $('.mosaic');
+  mosaic.addEventListener('pointermove', (e) => {
+    const li = e.target.closest('li');
+    if (!li || e.pointerType !== 'mouse' || reduced) return;
+    let glow = li.lastElementChild;
+    if (glow.className !== 'glow') { glow = document.createElement('span'); glow.className = 'glow'; glow.setAttribute('aria-hidden', 'true'); li.append(glow); }
+    const b = li.getBoundingClientRect();
+    glow.style.transform = `translate3d(${e.clientX - b.left}px,${e.clientY - b.top}px,0)`;
+  });
+
+  /* ---------- Entradas ao rolar: uma por contêiner, somente abaixo da dobra ---------- */
+  if (!reduced && 'IntersectionObserver' in window) {
+    const reveal = new IntersectionObserver((list) => list.forEach((en) => {
+      if (!en.isIntersecting && en.boundingClientRect.top > 0) return;
+      en.target.classList.add('in'); reveal.unobserve(en.target);
+    }), {rootMargin: '0px 0px -48px 0px'});
+    // Títulos e mosaico ficam sempre abaixo do hero: não é preciso medir (evita layout antecipado).
+    $$('[data-title]').forEach((t) => { t.classList.add('pre'); reveal.observe(t); });
+    if (matchMedia('(min-width: 760px)').matches) {
+      [0, 50, 95, 135, 170, 202, 230, 255, 278, 298, 316, 332, 346, 358, 368].forEach((d, i) => mosaic.children[i].style.setProperty('--d', d + 'ms'));
+      mosaic.classList.add('pre-grid'); reveal.observe(mosaic);
+      // Depois da entrada, remove os atrasos para o hover responder de imediato.
+      mosaic.addEventListener('transitionend', (e) => { if (e.target === mosaic.lastElementChild && e.propertyName === 'opacity') mosaic.classList.remove('pre-grid', 'in'); });
+    }
+  }
+
+  /* ---------- Simulação: retorno visual sobre o resultado original ---------- */
+  const consoleBox = $('.console'), result = $('#result');
+  $('#simulate').addEventListener('click', (e) => {
+    const ok = result.textContent.startsWith('SIMULAÇÃO'), move = animated(e);
+    consoleBox.classList.remove('done', 'invalid');
+    consoleBox.classList.add('instant'); void consoleBox.offsetWidth;
+    if (move) consoleBox.classList.remove('instant');
+    consoleBox.classList.add(ok ? 'done' : 'invalid');
+    if (!move || !result.animate) return;
+    result.getAnimations().forEach((a) => a.cancel());
+    if (ok) result.animate([{clipPath: 'inset(0 0 100% 0)'}, {clipPath: 'inset(0 0 0% 0)'}], {duration: 460, easing: EASE_OUT});
+    else result.animate([0, -7, 6, -3, 0].map((x) => ({transform: `translateX(${x}px)`})), {duration: 260, easing: 'ease-out'});
+  });
+
+  /* ---------- Rolagem e redimensionamento ---------- */
+  let queued = false;
+  function onScroll() {
+    queued = false;
+    $('.bar').classList.toggle('scrolled', scrollY > 24);
+    let i = -1; sections.forEach((s, n) => { if (s.getBoundingClientRect().top <= innerHeight * .45) i = n; });
+    if (i !== current) { current = i; paintTab(i); }
+    if (!reduced && heroVisible && root.classList.contains('story')) {
+      const target = heroProgress();
+      if (Math.abs(target - phase.to) > .001) { phase.to = target; if (heroVisible) wake(); }
+    }
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } }, {passive: true});
+  let lastW = innerWidth;
+  addEventListener('resize', () => {
+    size();
+    if (innerWidth !== lastW || fineMQ.matches) { lastW = innerWidth; fitStory(); }
+    placeGo(); placeHl(); current = -2; onScroll(); wake(); draw();
+  });
+  motionMQ.addEventListener('change', () => { reduced = motionMQ.matches; if (reduced) { phase.to = 2; $$('.pre').forEach((n) => n.classList.add('in')); mosaic.classList.remove('pre-grid'); } size(); fitStory(); onScroll(); wake(); });
+  size(); fitStory(); onScroll(); phase.x = phase.to; syncRail(); root.classList.add('ready'); wake(); autoStory();
+  setTimeout(() => { buildNetwork(); if (!raf) draw(); }, 0);
+  const renderAll = () => { root.classList.add('rendered'); placeHl(); };
+  setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(renderAll, {timeout: 600}) : renderAll()), 250);
+  document.fonts?.ready.then(() => { size(); draw(); });
+  // Leitura opcional para os testes locais (nenhum dado sai da página).
+  window.__field = () => ({frames, running: !!raf, phase: +phase.x.toFixed(3), points: N, story: root.classList.contains('story'), enabled: fieldOn, band});
+  };
+  // Primeiro a pintura do conteúdo; depois a camada visual.
+  requestAnimationFrame(() => setTimeout(init, 0));
+})();
+</script>
+</body>
+</html>
